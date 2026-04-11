@@ -1,0 +1,12 @@
+{
+  "name": "samva-chat",
+  "version": "1.0.0",
+  "description": "Samva AI Chat — ChatGPT-style interface for Samva LLM",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

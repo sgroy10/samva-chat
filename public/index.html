@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samva — India's Multimodal AI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23ff6b35'/><text x='50' y='65' font-size='50' font-weight='bold' text-anchor='middle' fill='white' font-family='sans-serif'>S</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --bg2: #f8f9fa;
+  --bg3: #f1f3f5;
+  --text: #1a1a1a;
+  --text2: #6c757d;
+  --text3: #adb5bd;
+  --accent: #ff6b35;
+  --accent-dark: #e85a2c;
+  --accent-light: #fff0e6;
+  --border: #e9ecef;
+  --user-bg: #ff6b35;
+  --sam-bg: #f8f9fa;
+  --shadow: 0 2px 8px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; -webkit-font-smoothing: antialiased; }
+
+/* Sidebar */
+.sidebar { width: 280px; background: var(--bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; padding: 24px 16px; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px; }
+.brand-icon { width: 44px; height: 44px; background: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: white; }
+.brand-text h1 { font-size: 20px; font-weight: 800; color: var(--text); }
+.brand-text p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+.nav { flex: 1; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; cursor: pointer; color: var(--text2); font-size: 14px; font-weight: 500; margin-bottom: 4px; border: 1.5px solid transparent; transition: all 0.15s; text-decoration: none; }
+.nav-item:hover { background: var(--bg2); color: var(--text); }
+.nav-item.active { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+.nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+.sidebar-bottom { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; }
+
+/* Main */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+
+/* Welcome screen */
+.welcome { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; }
+.welcome-content { max-width: 760px; width: 100%; text-align: center; }
+.welcome h2 { font-size: 56px; font-weight: 800; line-height: 1.1; margin-bottom: 20px; letter-spacing: -1.5px; }
+.welcome .tagline { font-size: 18px; color: var(--text2); margin-bottom: 8px; }
+.welcome .langs { font-size: 14px; color: var(--text3); margin-bottom: 36px; }
+.welcome .langs span { color: var(--accent); margin: 0 4px; }
+
+.search-box { background: var(--bg); border: 2px solid var(--border); border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-lg); transition: border-color 0.2s; }
+.search-box:focus-within { border-color: var(--accent); }
+.search-box svg.search-icon { width: 24px; height: 24px; color: var(--text3); margin-left: 12px; flex-shrink: 0; }
+.search-box input { flex: 1; border: none; outline: none; font-size: 16px; font-family: inherit; color: var(--text); background: none; }
+.search-box input::placeholder { color: var(--text3); }
+.send-btn { width: 44px; height: 44px; border-radius: 12px; border: none; background: var(--accent); color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
+.send-btn:hover { background: var(--accent-dark); }
+.send-btn:disabled { background: var(--text3); cursor: not-allowed; }
+
+.quick-actions { display: flex; gap: 8px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+.qa-btn { padding: 10px 18px; background: var(--bg2); border: 1px solid var(--border); border-radius: 24px; color: var(--text2); font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.qa-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+/* Chat view */
+.chat-view { display: none; flex-direction: column; flex: 1; }
+.chat-view.active { display: flex; }
+.chat-header { padding: 20px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.chat-header h3 { font-size: 18px; font-weight: 600; }
+.messages { flex: 1; overflow-y: auto; padding: 24px 32px; max-width: 900px; margin: 0 auto; width: 100%; }
+.msg { margin-bottom: 24px; display: flex; gap: 14px; }
+.msg-avatar { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; color: white; }
+.msg-avatar.user { background: #495057; }
+.msg-avatar.sam { background: var(--accent); }
+.msg-content { flex: 1; padding-top: 6px; line-height: 1.65; font-size: 15px; min-width: 0; word-wrap: break-word; }
+.msg-content pre { background: var(--bg3); padding: 14px; border-radius: 10px; overflow-x: auto; margin: 8px 0; font-size: 13px; }
+.msg-content code { background: var(--bg3); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+.msg-content pre code { background: none; padding: 0; }
+.msg-content img { max-width: 100%; max-height: 400px; border-radius: 12px; margin: 8px 0; box-shadow: var(--shadow); }
+.msg-content .audio { margin: 8px 0; }
+
+.input-area { padding: 16px 32px 24px; max-width: 900px; margin: 0 auto; width: 100%; }
+.footer-text { text-align: center; font-size: 12px; color: var(--text3); margin-top: 8px; }
+
+.typing { display: inline-flex; gap: 4px; padding: 8px 0; }
+.typing span { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: bounce 1.4s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,80%,100% { transform: scale(0.5); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
+
+.upload-zone { border: 2px dashed var(--border); border-radius: 16px; padding: 40px; text-align: center; margin: 20px 0; cursor: pointer; }
+.upload-zone:hover { border-color: var(--accent); background: var(--accent-light); }
+.upload-zone.dragover { border-color: var(--accent); background: var(--accent-light); }
+
+#file-input { display: none; }
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .welcome h2 { font-size: 36px; }
+  .messages, .input-area { padding-left: 16px; padding-right: 16px; }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">S</div>
+    <div class="brand-text">
+      <h1>Samva</h1>
+      <p>India-first Multimodal AI</p>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a class="nav-item active" data-view="home" onclick="showView('home',event)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" data-view="whatsapp" onclick="openWhatsApp()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span>WhatsApp</span>
+    </a>
+    <a class="nav-item" data-view="image" onclick="showView('image',event)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <span>Image</span>
+    </a>
+    <a class="nav-item" data-view="voice" onclick="showView('voice',event)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+      <span>Voice</span>
+    </a>
+    <a class="nav-item" data-view="ocr" onclick="showView('ocr',event)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+      <span>OCR / Documents</span>
+    </a>
+    <a class="nav-item" data-view="jewelry" onclick="openJewelry()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 3l6 18 6-18M3 3h18"/></svg>
+      <span>Jewelry Suite</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <a class="nav-item" onclick="alert('Coming soon')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </a>
+    <a class="nav-item" onclick="alert('API docs coming soon')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      <span>API / Developer</span>
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+  <!-- HOME / CHAT VIEW -->
+  <div id="view-home" class="chat-view active">
+    <div id="welcome" class="welcome">
+      <div class="welcome-content">
+        <h2>Equal access to <span style="color:var(--accent)">intelligence</span></h2>
+        <p class="tagline">Built for India's languages, voices, images, and workflows.</p>
+        <p class="langs">
+          <span>English</span>·<span>हिन्दी</span>·<span>Hinglish</span>·<span>தமிழ்</span>·<span>বাংলা</span>·<span>ગુજરાતી</span>·<span>मराठी</span>
+        </p>
+        <div class="search-box">
+          <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="welcome-input" type="text" placeholder="Ask Samva anything... (in any language)">
+          <button class="send-btn" onclick="sendFromWelcome()">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+        <div class="quick-actions">
+          <button class="qa-btn" onclick="quickAction('image','Generate an image of a beautiful gold necklace')">📷 Generate image</button>
+          <button class="qa-btn" onclick="showView('ocr')">📄 Read document</button>
+          <button class="qa-btn" onclick="showView('voice')">🎙️ Voice note</button>
+          <button class="qa-btn" onclick="openWhatsApp()">💬 WhatsApp help</button>
+        </div>
+      </div>
+    </div>
+    <div id="chat-active" style="display:none; flex-direction:column; flex:1;">
+      <div class="messages" id="messages"></div>
+      <div class="input-area">
+        <div class="search-box">
+          <input id="chat-input" type="text" placeholder="Message Sam...">
+          <button class="send-btn" id="send-btn" onclick="send()">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+        <p class="footer-text">Samva can make mistakes. Verify important information.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE VIEW -->
+  <div id="view-image" class="chat-view">
+    <div class="chat-header"><h3>🎨 Image Generation</h3></div>
+    <div class="messages" id="image-messages">
+      <div style="text-align:center;padding:40px;color:var(--text2)">
+        Describe an image to generate. Example: "A gold necklace on white background, studio lighting"
+      </div>
+    </div>
+    <div class="input-area">
+      <div class="search-box">
+        <input id="image-input" type="text" placeholder="Describe your image...">
+        <button class="send-btn" onclick="generateImage()">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOICE VIEW -->
+  <div id="view-voice" class="chat-view">
+    <div class="chat-header"><h3>🎙️ Voice Chat</h3></div>
+    <div class="messages" id="voice-messages">
+      <div style="text-align:center;padding:40px;color:var(--text2)">
+        Click the mic and speak. Sam will reply with voice in your language.
+      </div>
+    </div>
+    <div class="input-area" style="text-align:center">
+      <button id="mic-btn" onclick="toggleVoice()" style="width:80px;height:80px;border-radius:50%;border:none;background:var(--accent);color:white;font-size:32px;cursor:pointer;box-shadow:var(--shadow-lg)">🎙️</button>
+      <p class="footer-text" id="voice-status">Click mic to speak</p>
+    </div>
+  </div>
+
+  <!-- OCR VIEW -->
+  <div id="view-ocr" class="chat-view">
+    <div class="chat-header"><h3>📄 Document OCR</h3></div>
+    <div class="messages" id="ocr-messages">
+      <div class="upload-zone" onclick="document.getElementById('file-input').click()" id="upload-zone">
+        <svg width="48" height="48" fill="none" stroke="var(--text3)" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom:12px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <p style="font-size:16px;font-weight:500;margin-bottom:6px">Upload document or image</p>
+        <p style="font-size:13px;color:var(--text2)">Bank statements, receipts, business cards, blood reports — anything</p>
+        <input id="file-input" type="file" accept="image/*,.pdf" onchange="handleFileUpload(event)">
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const API_BASE = '';
+let history = [];
+let isFirstMessage = true;
+
+const $ = id => document.getElementById(id);
+
+function showView(view, event) {
+  if (event) event.preventDefault();
+  document.querySelectorAll('.chat-view').forEach(v => v.classList.remove('active'));
+  $('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll(`.nav-item[data-view="${view}"]`).forEach(n => n.classList.add('active'));
+}
+
+function openWhatsApp() {
+  window.open('https://romantic-generosity-production.up.railway.app', '_blank');
+}
+
+function openJewelry() {
+  window.open('https://jewelforge-production.up.railway.app/', '_blank');
+}
+
+function sendFromWelcome() {
+  const text = $('welcome-input').value.trim();
+  if (!text) return;
+  $('welcome').style.display = 'none';
+  $('chat-active').style.display = 'flex';
+  $('chat-active').style.flex = '1';
+  $('chat-input').value = text;
+  send();
+}
+
+function quickAction(view, text) {
+  if (view === 'image') {
+    showView('image');
+    $('image-input').value = text;
+    generateImage();
+  }
+}
+
+$('welcome-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendFromWelcome();
+});
+
+$('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') send();
+});
+
+$('image-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') generateImage();
+});
+
+function addMsg(container, role, content, type = 'text') {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg';
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar ' + (role === 'user' ? 'user' : 'sam');
+  avatar.textContent = role === 'user' ? 'Y' : 'S';
+  const contentDiv = document.createElement('div');
+  contentDiv.className = 'msg-content';
+  if (type === 'image') {
+    contentDiv.innerHTML = `<img src="${content}" alt="Generated">`;
+  } else if (type === 'audio') {
+    contentDiv.innerHTML = `<audio controls class="audio"><source src="${content}" type="audio/wav"></audio>`;
+  } else if (type === 'typing') {
+    contentDiv.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+    wrap.id = 'typing';
+  } else {
+    contentDiv.innerHTML = formatMd(content);
+  }
+  wrap.appendChild(avatar);
+  wrap.appendChild(contentDiv);
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+  return contentDiv;
+}
+
+function removeTyping() {
+  const t = $('typing');
+  if (t) t.remove();
+}
+
+async function send() {
+  const input = $('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  if ($('welcome').style.display !== 'none') {
+    $('welcome').style.display = 'none';
+    $('chat-active').style.display = 'flex';
+    $('chat-active').style.flex = '1';
+  }
+
+  addMsg($('messages'), 'user', text);
+  input.value = '';
+  history.push({ role: 'user', content: text });
+  addMsg($('messages'), 'sam', '', 'typing');
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history }),
+    });
+    const data = await res.json();
+    removeTyping();
+    const reply = data.choices?.[0]?.message?.content || data.error || 'Error';
+    addMsg($('messages'), 'sam', reply);
+    history.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    removeTyping();
+    addMsg($('messages'), 'sam', 'Error: ' + e.message);
+  }
+}
+
+async function generateImage() {
+  const input = $('image-input');
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg($('image-messages'), 'user', text);
+  input.value = '';
+  addMsg($('image-messages'), 'sam', '', 'typing');
+
+  try {
+    const res = await fetch('/api/image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: text }),
+    });
+    const data = await res.json();
+    removeTyping();
+    if (data.image) {
+      addMsg($('image-messages'), 'sam', data.image, 'image');
+    } else {
+      addMsg($('image-messages'), 'sam', 'Error: ' + (data.error || 'Failed to generate'));
+    }
+  } catch (e) {
+    removeTyping();
+    addMsg($('image-messages'), 'sam', 'Error: ' + e.message);
+  }
+}
+
+let recognition = null;
+let isListening = false;
+
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('Voice not supported in this browser. Use Chrome or Safari.');
+    return;
+  }
+
+  if (isListening) {
+    recognition.stop();
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-IN'; // English India, supports Hinglish
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    isListening = true;
+    $('mic-btn').style.background = '#dc3545';
+    $('voice-status').textContent = 'Listening...';
+  };
+
+  recognition.onresult = async (e) => {
+    const text = e.results[0][0].transcript;
+    addMsg($('voice-messages'), 'user', text);
+    $('voice-status').textContent = 'Sam is thinking...';
+
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: text }] }),
+    });
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content || 'Error';
+    addMsg($('voice-messages'), 'sam', reply);
+
+    // Browser-native TTS
+    const utter = new SpeechSynthesisUtterance(reply);
+    utter.lang = 'hi-IN';
+    speechSynthesis.speak(utter);
+    $('voice-status').textContent = 'Click mic to speak';
+  };
+
+  recognition.onerror = (e) => {
+    $('voice-status').textContent = 'Error: ' + e.error;
+    isListening = false;
+    $('mic-btn').style.background = 'var(--accent)';
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    $('mic-btn').style.background = 'var(--accent)';
+  };
+
+  recognition.start();
+}
+
+async function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const dataUrl = ev.target.result;
+    addMsg($('ocr-messages'), 'user', dataUrl, 'image');
+    addMsg($('ocr-messages'), 'sam', '', 'typing');
+
+    try {
+      const res = await fetch('/api/ocr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          image: dataUrl,
+          prompt: 'Extract and analyze all text and information from this image. Format clearly. Respond in user\'s language.',
+        }),
+      });
+      const data = await res.json();
+      removeTyping();
+      const reply = data.choices?.[0]?.message?.content || data.error || 'Error';
+      addMsg($('ocr-messages'), 'sam', reply);
+    } catch (err) {
+      removeTyping();
+      addMsg($('ocr-messages'), 'sam', 'Error: ' + err.message);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function formatMd(text) {
+  text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    return `<pre><code>${escHtml(code.trim())}</code></pre>`;
+  });
+  text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.+?)\*/g, '<strong>$1</strong>');
+  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" style="color:var(--accent)">$1</a>');
+  text = text.replace(/\n/g, '<br>');
+  return text;
+}
+function escHtml(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+</script>
+</body>
+</html>
